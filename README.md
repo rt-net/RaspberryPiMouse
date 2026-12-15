@@ -80,12 +80,13 @@ dtparam=i2c_arm=on
 
 ### for Raspberry Pi 4
 
-Edit [`rtmouse.c`](https://github.com/rt-net/RaspberryPiMouse/blob/dd0343449951a99b067e24aef3c03ae5ed9ab936/src/drivers/rtmouse.c#L54) to change the defined value `RASPBERRYPI` from`2`to`4`.
+When running `make` directly on Raspberry Pi 4, change `RASPBERRYPI` from `2` to `4` in [`rtmouse.h`](./src/drivers/rtmouse.h). `build_install.bash` detects Raspberry Pi 4 and makes this change automatically.
 
 Raspberry Pi 4ではCPUのレジスタがそれまでのRaspberry Piとは異なります（[issues#21](https://github.com/rt-net/RaspberryPiMouse/issues/21)）。
-Raspberry Pi 4で本ドライバを使用する際には`rtmouse.c`の以下の行（2020年4月13日現在の最新版のv2.1.0では[54行目](https://github.com/rt-net/RaspberryPiMouse/blob/dd0343449951a99b067e24aef3c03ae5ed9ab936/src/drivers/rtmouse.c#L54)）を`RASPBERRYPI 4`に書き換えてビルドする必要があります。
+[`rtmouse.h`](./src/drivers/rtmouse.h)の初期値は`#define RASPBERRYPI 2`です。値`2`はRaspberry Pi 2・3向けの設定です。`make`自体には機種を自動判定する処理がないため、Raspberry Pi 4で`make`を直接実行する場合は`#define RASPBERRYPI 4`に書き換える必要があります。
 
-※[`./utils/build_install.bash`](./utils/build_install.bash)を実行すると、Raspberry Piのモデルに合わせて[`rtmouse.c`](./src/drivers/rtmouse.c)が[自動で書き換わります](https://github.com/rt-net/RaspberryPiMouse/blob/a9af4fa2b2a8e34c0f93a6ce5cf88ebd50ff39c2/utils/build_install.raspi4ubuntu.bash#L13-L14)。
+※[`./utils/build_install.bash`](./utils/build_install.bash)はRaspberry Pi 4を検出すると、[aptでヘッダーを導入した場合](./utils/build_install_header_from_apt_raspi4.bash)・[ソースから導入した場合](./utils/build_install_header_from_source_raspi4.bash)のどちらも`rtmouse.h`を自動で書き換えます。
+ただし、自動変更は`2`から`4`への一方向のみです。変更済みのソースコードをRaspberry Pi 2・3に移して使用する場合は、手動で`2`に戻してください。`set_configs.bash`はこの定義を変更しません。
 
 ```c
 // define the Raspberry Pi version here
