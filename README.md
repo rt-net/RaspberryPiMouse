@@ -58,11 +58,19 @@ cd ~/RaspberryPiMouse/utils
 
 ### Manual installation
 
+事前に、上記の手順で本リポジトリを`~/RaspberryPiMouse`にダウンロードしてください。
+後述の[ドライバの導入の際の注意](#notes-for-the-installation-ドライバの導入の際の注意)に従ってSPI・I2Cなどを設定し、再起動します。
+Raspberry Pi 4で`make`を直接実行する場合は、ビルド前に[`rtmouse.h`](./src/drivers/rtmouse.h)の`#define RASPBERRYPI 2`を`#define RASPBERRYPI 4`に変更してください。`build_install.bash`を使う場合は自動で変更されるため、手動変更は不要です。
+
 ```bash
-git clone https://github.com/rt-net/RaspberryPiMouse.git
-cd RaspberryPiMouse/src/drivers
+sudo apt update
+sudo apt install linux-headers-$(uname -r) build-essential
+cd ~/RaspberryPiMouse/src/drivers
+make clean
 make
 sudo insmod rtmouse.ko
+sudo chmod 666 /dev/rt*
+echo 0 > /dev/rtmotoren0
 ```
 
 ## Notes for the installation (ドライバの導入の際の注意)
