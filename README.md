@@ -45,16 +45,13 @@ cd ~/RaspberryPiMouse/utils
 ./build_install.bash
 ```
 
-スクリプトがエラーなく終了し、`ls /dev/rt*`でデバイスファイルが作成されていることを確認してください。
-ブザーはドライバの初期化途中で鳴るため、音だけでは読み込み完了を判断できません。
-
 この手順ではドライバは自動起動に登録されません。Raspberry Piを起動するたびに、以下のコマンドでビルドと読み込みを実行してください。
 
 ```bash
 ~/RaspberryPiMouse/utils/build_install.bash
 ```
 
-カーネルを更新した場合は、再起動後に実行中のカーネルに対応する`linux-headers-$(uname -r)`をインストールしてから実行してください。
+また、カーネルを更新した場合は、再起動後に実行中のカーネルに対応する`linux-headers-$(uname -r)`をインストールしてから実行してください。
 
 ### Manual installation
 
