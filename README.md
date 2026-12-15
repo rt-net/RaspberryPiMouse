@@ -18,6 +18,8 @@ Run the following scripts.
 
 ### for `Raspberry Pi OS`・`Ubuntu`
 
+以下は設定ファイルが`/boot/firmware/config.txt`にある環境向けです。古いOSでパスが異なる場合は、後述の注意事項を確認し、手動で設定してください。
+
 以下のコマンドで本リポジトリをダウンロードし、Raspberry Pi本体の設定を行います。
 
 ```bash
@@ -52,21 +54,29 @@ sudo insmod rtmouse.ko
 
 特定の機能の有効化や、プログラムのビルドのために設定が必要な項目があります。以下の設定をご確認ください。
 
-※[`./utils/set_configs.bash`](https://github.com/rt-net/RaspberryPiMouse/blob/master/utils/set_configs.bash)を実行すると、[自動で適切な設定に書き換わります]((https://github.com/rt-net/RaspberryPiMouse/blob/master/utils/set_configs.bash))。
+※[`./utils/set_configs.bash`](./utils/set_configs.bash)は`/boot/firmware/config.txt`を編集します。設定変更は再起動後に反映されます。
+古いRaspberry Pi OSなどで設定ファイルが`/boot/config.txt`にある場合は、このスクリプトではなく、実際の設定ファイルに以下の設定を手動で行ってください。
+手動で設定を追記する際は、機種別の条件付きセクションにも注意し、全機種共通の設定は`[all]`セクションに記述してください。
 
-
-### for Raspberry Pi OS
+### for SPI and I2C
 
 Raspberry Pi OSでは、SPIとI2Cがデフォルトで無効となっているため、有効化する必要があります。
 
-#### for SPI and I2C
-
 Enable SPI and I2C functions via `raspi-config` command.
 
-`raspi-config` コマンドで設定します。
+`sudo raspi-config` コマンドで設定します。
 
 * SPI機能を「入」にする。
 * I2C機能を「入」にする。
+
+Ubuntuで手動設定する場合も、`/boot/firmware/config.txt`で以下の設定が有効になっていることを確認してください。
+
+```ini
+dtparam=spi=on
+dtparam=i2c_arm=on
+```
+
+`set_configs.bash`は既存の`dtparam=spi=off`・`dtparam=i2c_arm=off`の変更と、`#dtparam=spi=on`・`#dtparam=i2c_arm=on`のコメント解除を行います。該当行自体がない場合は追加しないため、手動で追記してください。
 
 ### for Raspberry Pi 4
 
