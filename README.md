@@ -26,14 +26,10 @@ $ cd RaspberryPiMouse/utils
 $ ./set_configs.bash
 ```
 
-Raspberry Piを再起動し、以下のコマンドを実行してビルドに必要なファイルをインストールします。**`Ubuntu`と`Raspberry Pi OS`でコマンドが違います。**
+Raspberry Piを再起動し、以下のコマンドを実行してビルドに必要なファイルをインストールします。
 
 ```bash
-# Ubuntu Serverの場合
 $ sudo apt install linux-headers-$(uname -r) build-essential
-
-# Raspberry Pi OSの場合
-$ sudo apt install raspberrypi-kernel-headers build-essential
 ```
 
 以下のコマンドでビルドを実行します。
