@@ -21,31 +21,31 @@ Run the following scripts.
 以下のコマンドで本リポジトリをダウンロードし、Raspberry Pi本体の設定を行います。
 
 ```bash
-$ git clone https://github.com/rt-net/RaspberryPiMouse.git
-$ cd RaspberryPiMouse/utils
-$ ./set_configs.bash
+git clone https://github.com/rt-net/RaspberryPiMouse.git
+cd RaspberryPiMouse/utils
+./set_configs.bash
 ```
 
 Raspberry Piを再起動し、以下のコマンドを実行してビルドに必要なファイルをインストールします。
 
 ```bash
-$ sudo apt install linux-headers-$(uname -r) build-essential
+sudo apt install linux-headers-$(uname -r) build-essential
 ```
 
 以下のコマンドでビルドを実行します。
 
 ```bash
-$ cd RaspberryPiMouse/utils
-$ ./build_install.bash
+cd RaspberryPiMouse/utils
+./build_install.bash
 ```
 
 ### Manual installation
 
 ```bash
-$ git clone https://github.com/rt-net/RaspberryPiMouse.git
-$ cd RaspberryPiMouse/src/drivers
-$ make
-$ sudo insmod rtmouse.ko
+git clone https://github.com/rt-net/RaspberryPiMouse.git
+cd RaspberryPiMouse/src/drivers
+make
+sudo insmod rtmouse.ko
 ```
 
 ## Notes for the installation (ドライバの導入の際の注意)
@@ -123,7 +123,7 @@ dtparam=i2c_baudrate=62500
 ※1　Raspberry Pi 4 Model B（Ubuntu Server `18.04` / `20.04` / `22.04` / `24.04`）を搭載して400kHzで通信できることを確認しています。
 ※2　現在設定されているI2Cのbaudrateは以下のコマンドを実行することで確認できます。
 ```
-$ printf "%d\n" 0x$(xxd -ps /sys/class/i2c-adapter/i2c-1/of_node/clock-frequency)
+printf "%d\n" 0x$(xxd -ps /sys/class/i2c-adapter/i2c-1/of_node/clock-frequency)
 ```
 
 ## Device files
@@ -141,8 +141,8 @@ Read `/dev/rtlightsensor0` to get proximity (0:far ~ 4095:close) of objects dete
 ```sh
 # cat /dev/rtlightsensor0
 # Return value: [front right] [right] [left] [front left]
-$ cat /dev/rtlightsensor0
-9 2 13 3
+cat /dev/rtlightsensor0
+ # 9 2 13 3
 ```
 
 ### Switch x3 (Input)
@@ -154,7 +154,7 @@ Read `/dev/rtswitch0` ~ `/dev/rtswitch2` to get the switches on/off state.
 ```sh
 # cat /dev/rtswitch[0,1]
 # Return value: 1(Open), 0(Pressed)
-$ cat /dev/rtswitch0
+cat /dev/rtswitch0
 ```
 
 ### Buzzer (Output)
@@ -165,8 +165,8 @@ Write 0 ~ 20000 to `/dev/rtbuzzer0` to beep the buzzer.
 
 ```sh
 # echo 0 ~ 20000(Hz) > /dev/rtbuzzer0
-$ echo 440 > /dev/rtbuzzer0
-$ echo 0 > /dev/rtbuzzer0
+echo 440 > /dev/rtbuzzer0
+echo 0 > /dev/rtbuzzer0
 ```
 
 ### LED x4 (Output)
@@ -177,8 +177,8 @@ Write 1/0 to `/dev/rtled0` ~ `/dev/rtled3` to turn on/off the LEDs.
 
 ```sh
 # echo 0(OFF) or 1(ON) > /dev/rtled[0,1,2,3]
-$ echo 1 > /dev/rtled0
-$ echo 0 > /dev/rtled1
+echo 1 > /dev/rtled0
+echo 0 > /dev/rtled1
 ```
 
 ### Motor enable (Output)
@@ -189,7 +189,7 @@ Write 1/0 to `/dev/rtmotoren0` to enable/disable motors control.
 
 ```sh
 # echo 0(disable) or 1(enable) > /dev/rtmotoren0
-$ echo 1 > /dev/rtmotoren0
+echo 1 > /dev/rtmotoren0
 ```
 
 ### PWM frequency for left/right motor driver (Output)
@@ -204,8 +204,8 @@ Write 0 ~ ±10000 to `/dev/rtmotor_raw_l0` or `/dev/rtmotor_raw_r0` to set PWM f
 
 ```sh
 # echo 0 ~ ±10000(Hz) > /dev/rtmotor_raw_[l0, r0]
-$ echo 1 > /dev/rtmotoren0
-$ echo 400 > /dev/rtmotor_raw_l0
+echo 1 > /dev/rtmotoren0
+echo 400 > /dev/rtmotor_raw_l0
 ```
 
 ### PWM frequencies and drive duration (Output)
@@ -216,8 +216,8 @@ Write left and right PWM frequencies and drive duration to `/dev/rtmotor0` to dr
 
 ```sh
 # echo [left_freq Hz] [right_freq Hz] [duration ms] > /dev/rtmotor0
-$ echo 1 > /dev/rtmotoren0
-$ echo 400 800 1000 > /dev/rtmotor0
+echo 1 > /dev/rtmotoren0
+echo 400 800 1000 > /dev/rtmotor0
 ```
 
 ### Pulse counter x2 (Input/Output)
@@ -234,11 +234,11 @@ Read `/dev/rtcounter_*` to get pulse counts of PWM for motor drivers or write va
 # Return value: 0 ~ 65565 (counts of PWM pulse)
 # cat /dev/rtcounter_[l1, r1]
 # Return value: -32767 ~ 32767 (counts of PWM pulse)
-$ cat /dev/rtcounter_l0
-1104
-$ echo 0 > /dev/rtcounter_l0
-$ cat /dev/rtcounter_l0
-0
+cat /dev/rtcounter_l0
+ # 1104
+echo 0 > /dev/rtcounter_l0
+cat /dev/rtcounter_l0
+ # 0
 ```
 
 ## その他
