@@ -18,17 +18,21 @@ Run the following scripts.
 
 ### for `Raspberry Pi OS`・`Ubuntu`
 
+OSのインストールやネットワークの設定は[デバイスドライバのインストールのチュートリアル](https://rt-net.github.io/tutorials/raspimouse/driver/install.html)を参照してください。
 以下は設定ファイルが`/boot/firmware/config.txt`にある環境向けです。古いOSでパスが異なる場合は、後述の注意事項を確認し、手動で設定してください。
 
 以下のコマンドで本リポジトリをダウンロードし、Raspberry Pi本体の設定を行います。
 
 ```bash
+sudo apt update
+cd ~
 git clone https://github.com/rt-net/RaspberryPiMouse.git
-cd RaspberryPiMouse/utils
+cd ~/RaspberryPiMouse/utils
 ./set_configs.bash
+sudo reboot
 ```
 
-Raspberry Piを再起動し、以下のコマンドを実行してビルドに必要なファイルをインストールします。
+再起動後、以下のコマンドを実行してビルドに必要なファイルをインストールします。
 
 ```bash
 sudo apt install linux-headers-$(uname -r) build-essential
@@ -37,9 +41,20 @@ sudo apt install linux-headers-$(uname -r) build-essential
 以下のコマンドでビルドを実行します。
 
 ```bash
-cd RaspberryPiMouse/utils
+cd ~/RaspberryPiMouse/utils
 ./build_install.bash
 ```
+
+スクリプトがエラーなく終了し、`ls /dev/rt*`でデバイスファイルが作成されていることを確認してください。
+ブザーはドライバの初期化途中で鳴るため、音だけでは読み込み完了を判断できません。
+
+この手順ではドライバは自動起動に登録されません。Raspberry Piを起動するたびに、以下のコマンドでビルドと読み込みを実行してください。
+
+```bash
+~/RaspberryPiMouse/utils/build_install.bash
+```
+
+カーネルを更新した場合は、再起動後に実行中のカーネルに対応する`linux-headers-$(uname -r)`をインストールしてから実行してください。
 
 ### Manual installation
 
