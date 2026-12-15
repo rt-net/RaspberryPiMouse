@@ -124,11 +124,13 @@ Raspberry Pi 4ではCPUのレジスタがそれまでのRaspberry Piとは異な
 
 Set 32bit-setting to `/boot/firmware/config.txt`.
 
-32-bit版のOSではビルドするために、`/boot/firmware/config.txt`に以下の1行を追加する必要があります。
+32-bit版のOSではビルドするために、`/boot/firmware/config.txt`に以下の1行を追加して再起動する必要があります。
 
 ```bash
 arm_64bit=0
 ```
+
+ただし、[Raspberry Pi公式ドキュメント](https://www.raspberrypi.com/documentation/computers/linux_kernel.html#32-bit-architecture)によると、Raspberry Pi 4などのBCM2711搭載機ではカーネル6.18以降の32-bitカーネルはサポートされません。その環境では上記設定で32-bitカーネルに切り替えることはできないため、本READMEのネイティブビルド手順には64-bit版OSを使用してください。
 
 ### デバイスツリーオーバーレイについて
 
