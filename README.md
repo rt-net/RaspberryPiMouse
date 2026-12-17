@@ -18,9 +18,6 @@ Run the following scripts.
 
 ### for `Raspberry Pi OS`・`Ubuntu`
 
-OSのインストールやネットワークの設定は[デバイスドライバのインストールのチュートリアル](https://rt-net.github.io/tutorials/raspimouse/driver/install.html)を参照してください。
-以下は設定ファイルが`/boot/firmware/config.txt`にある環境向けです。古いOSでパスが異なる場合は、後述の注意事項を確認し、手動で設定してください。
-
 以下のコマンドで本リポジトリをダウンロードし、Raspberry Pi本体の設定を行います。
 
 ```bash
@@ -39,102 +36,11 @@ sudo apt install linux-headers-$(uname -r) build-essential
 ```
 
 以下のコマンドでビルドを実行します。
+尚、このコマンドはRaspberry Piを起動する度に実行が必要です。
 
 ```bash
 cd ~/RaspberryPiMouse/utils
 ./build_install.bash
-```
-
-この手順ではドライバは自動起動に登録されません。Raspberry Piを起動するたびに、以下のコマンドでビルドと読み込みを実行してください。
-
-```bash
-~/RaspberryPiMouse/utils/build_install.bash
-```
-
-また、カーネルを更新した場合は、再起動後に実行中のカーネルに対応する`linux-headers-$(uname -r)`をインストールしてから実行してください。
-
-### Manual installation
-
-事前に、上記の手順で本リポジトリを`~/RaspberryPiMouse`にダウンロードしてください。
-後述の[ドライバの導入の際の注意](#notes-for-the-installation-ドライバの導入の際の注意)に従ってSPI・I2Cなどを設定し、再起動します。
-Raspberry Pi 4で`make`を直接実行する場合は、ビルド前に[`rtmouse.h`](./src/drivers/rtmouse.h)の`#define RASPBERRYPI 2`を`#define RASPBERRYPI 4`に変更してください。`build_install.bash`を使う場合は自動で変更されるため、手動変更は不要です。
-
-```bash
-sudo apt update
-sudo apt install linux-headers-$(uname -r) build-essential
-cd ~/RaspberryPiMouse/src/drivers
-make clean
-make
-sudo insmod rtmouse.ko
-sudo chmod 666 /dev/rt*
-echo 0 > /dev/rtmotoren0
-```
-
-## Notes for the installation (ドライバの導入の際の注意)
-
-特定の機能の有効化や、プログラムのビルドのために設定が必要な項目があります。以下の設定をご確認ください。
-
-※[`./utils/set_configs.bash`](./utils/set_configs.bash)は`/boot/firmware/config.txt`を編集します。設定変更は再起動後に反映されます。
-古いRaspberry Pi OSなどで設定ファイルが`/boot/config.txt`にある場合は、このスクリプトではなく、実際の設定ファイルに以下の設定を手動で行ってください。
-手動で設定を追記する際は、機種別の条件付きセクションにも注意し、全機種共通の設定は`[all]`セクションに記述してください。
-
-### for SPI and I2C
-
-Raspberry Pi OSでは、SPIとI2Cがデフォルトで無効となっているため、有効化する必要があります。
-
-Enable SPI and I2C functions via `raspi-config` command.
-
-`sudo raspi-config` コマンドで設定します。
-
-* SPI機能を「入」にする。
-* I2C機能を「入」にする。
-
-Ubuntuで手動設定する場合も、`/boot/firmware/config.txt`で以下の設定が有効になっていることを確認してください。
-
-```ini
-dtparam=spi=on
-dtparam=i2c_arm=on
-```
-
-`set_configs.bash`は既存の`dtparam=spi=off`・`dtparam=i2c_arm=off`の変更と、`#dtparam=spi=on`・`#dtparam=i2c_arm=on`のコメント解除を行います。該当行自体がない場合は追加しないため、手動で追記してください。
-
-### for Raspberry Pi 4
-
-When running `make` directly on Raspberry Pi 4, change `RASPBERRYPI` from `2` to `4` in [`rtmouse.h`](./src/drivers/rtmouse.h). `build_install.bash` detects Raspberry Pi 4 and makes this change automatically.
-
-Raspberry Pi 4ではCPUのレジスタがそれまでのRaspberry Piとは異なります（[issues#21](https://github.com/rt-net/RaspberryPiMouse/issues/21)）。
-[`rtmouse.h`](./src/drivers/rtmouse.h)の初期値は`#define RASPBERRYPI 2`です。値`2`はRaspberry Pi 2・3向けの設定です。`make`自体には機種を自動判定する処理がないため、Raspberry Pi 4で`make`を直接実行する場合は`#define RASPBERRYPI 4`に書き換える必要があります。
-
-※[`./utils/build_install.bash`](./utils/build_install.bash)はRaspberry Pi 4を検出すると、[aptでヘッダーを導入した場合](./utils/build_install_header_from_apt_raspi4.bash)・[ソースから導入した場合](./utils/build_install_header_from_source_raspi4.bash)のどちらも`rtmouse.h`を自動で書き換えます。
-ただし、自動変更は`2`から`4`への一方向のみです。変更済みのソースコードをRaspberry Pi 2・3に移して使用する場合は、手動で`2`に戻してください。`set_configs.bash`はこの定義を変更しません。
-
-```c
-// define the Raspberry Pi version here
-// Raspberry Pi 1 B/A/B+/A+: 1
-// Raspberry Pi 2 B        : 2
-// Raspberry Pi 3 B/A+/B+  : 2
-// Raspberry Pi 4 B        : 4
-#define RASPBERRYPI 2
-```
-
-### for 32-bit OS
-
-Set 32bit-setting to `/boot/firmware/config.txt`.
-
-32-bit版のOSではビルドするために、`/boot/firmware/config.txt`に以下の1行を追加して再起動する必要があります。
-
-```bash
-arm_64bit=0
-```
-
-ただし、[Raspberry Pi公式ドキュメント](https://www.raspberrypi.com/documentation/computers/linux_kernel.html#32-bit-architecture)によると、Raspberry Pi 4などのBCM2711搭載機ではカーネル6.18以降の32-bitカーネルはサポートされません。その環境では上記設定で32-bitカーネルに切り替えることはできないため、本READMEのネイティブビルド手順には64-bit版OSを使用してください。
-
-### デバイスツリーオーバーレイについて
-
-kernel `5.16`以降では`/boot/firmware/config.txt`に以下の設定を記述し、dtoverlayを設定する必要があります。※[`./utils/set_configs.bash`](https://github.com/rt-net/RaspberryPiMouse/blob/master/utils/set_configs.bash)を実行すると、設定は[自動で書き換わります]((https://github.com/rt-net/RaspberryPiMouse/blob/master/utils/set_configs.bash#L35-#L49))。
-
-```bash
-dtoverlay=anyspi:spi0-0,dev="microchip,mcp3204",speed=1000000
 ```
 
 ### パルスカウンタについて
