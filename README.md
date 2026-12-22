@@ -21,91 +21,26 @@ Run the following scripts.
 以下のコマンドで本リポジトリをダウンロードし、Raspberry Pi本体の設定を行います。
 
 ```bash
-$ git clone https://github.com/rt-net/RaspberryPiMouse.git
-$ cd RaspberryPiMouse/utils
-$ ./set_configs.bash
+sudo apt update
+cd ~
+git clone https://github.com/rt-net/RaspberryPiMouse.git
+cd ~/RaspberryPiMouse/utils
+./set_configs.bash
+sudo reboot
 ```
 
-Raspberry Piを再起動し、以下のコマンドを実行してビルドに必要なファイルをインストールします。**`Ubuntu`と`Raspberry Pi OS`でコマンドが違います。**
+再起動後、以下のコマンドを実行してビルドに必要なファイルをインストールします。
 
 ```bash
-# Ubuntu Serverの場合
-$ sudo apt install linux-headers-$(uname -r) build-essential
-
-# Raspberry Pi OSの場合
-$ sudo apt install raspberrypi-kernel-headers build-essential
+sudo apt install linux-headers-$(uname -r) build-essential
 ```
 
 以下のコマンドでビルドを実行します。
+尚、このコマンドはRaspberry Piを起動する度に実行が必要です。
 
 ```bash
-$ cd RaspberryPiMouse/utils
-$ ./build_install.bash
-```
-
-### Manual installation
-
-```bash
-$ git clone https://github.com/rt-net/RaspberryPiMouse.git
-$ cd RaspberryPiMouse/src/drivers
-$ make
-$ sudo insmod rtmouse.ko
-```
-
-## Notes for the installation (ドライバの導入の際の注意)
-
-特定の機能の有効化や、プログラムのビルドのために設定が必要な項目があります。以下の設定をご確認ください。
-
-※[`./utils/set_configs.bash`](https://github.com/rt-net/RaspberryPiMouse/blob/master/utils/set_configs.bash)を実行すると、[自動で適切な設定に書き換わります]((https://github.com/rt-net/RaspberryPiMouse/blob/master/utils/set_configs.bash))。
-
-
-### for Raspberry Pi OS
-
-Raspberry Pi OSでは、SPIとI2Cがデフォルトで無効となっているため、有効化する必要があります。
-
-#### for SPI and I2C
-
-Enable SPI and I2C functions via `raspi-config` command.
-
-`raspi-config` コマンドで設定します。
-
-* SPI機能を「入」にする。
-* I2C機能を「入」にする。
-
-### for Raspberry Pi 4
-
-Edit [`rtmouse.c`](https://github.com/rt-net/RaspberryPiMouse/blob/dd0343449951a99b067e24aef3c03ae5ed9ab936/src/drivers/rtmouse.c#L54) to change the defined value `RASPBERRYPI` from`2`to`4`.
-
-Raspberry Pi 4ではCPUのレジスタがそれまでのRaspberry Piとは異なります（[issues#21](https://github.com/rt-net/RaspberryPiMouse/issues/21)）。
-Raspberry Pi 4で本ドライバを使用する際には`rtmouse.c`の以下の行（2020年4月13日現在の最新版のv2.1.0では[54行目](https://github.com/rt-net/RaspberryPiMouse/blob/dd0343449951a99b067e24aef3c03ae5ed9ab936/src/drivers/rtmouse.c#L54)）を`RASPBERRYPI 4`に書き換えてビルドする必要があります。
-
-※[`./utils/build_install.bash`](./utils/build_install.bash)を実行すると、Raspberry Piのモデルに合わせて[`rtmouse.c`](./src/drivers/rtmouse.c)が[自動で書き換わります](https://github.com/rt-net/RaspberryPiMouse/blob/a9af4fa2b2a8e34c0f93a6ce5cf88ebd50ff39c2/utils/build_install.raspi4ubuntu.bash#L13-L14)。
-
-```c
-// define the Raspberry Pi version here
-// Raspberry Pi 1 B/A/B+/A+: 1
-// Raspberry Pi 2 B        : 2
-// Raspberry Pi 3 B/A+/B+  : 2
-// Raspberry Pi 4 B        : 4
-#define RASPBERRYPI 2
-```
-
-### for 32-bit OS
-
-Set 32bit-setting to `/boot/firmware/config.txt`.
-
-32-bit版のOSではビルドするために、`/boot/firmware/config.txt`に以下の1行を追加する必要があります。
-
-```bash
-arm_64bit=0
-```
-
-### デバイスツリーオーバーレイについて
-
-kernel `5.16`以降では`/boot/firmware/config.txt`に以下の設定を記述し、dtoverlayを設定する必要があります。※[`./utils/set_configs.bash`](https://github.com/rt-net/RaspberryPiMouse/blob/master/utils/set_configs.bash)を実行すると、設定は[自動で書き換わります]((https://github.com/rt-net/RaspberryPiMouse/blob/master/utils/set_configs.bash#L35-#L49))。
-
-```bash
-dtoverlay=anyspi:spi0-0,dev="microchip,mcp3204",speed=1000000
+cd ~/RaspberryPiMouse/utils
+./build_install.bash
 ```
 
 ### パルスカウンタについて
@@ -127,7 +62,7 @@ dtparam=i2c_baudrate=62500
 ※1　Raspberry Pi 4 Model B（Ubuntu Server `18.04` / `20.04` / `22.04` / `24.04`）を搭載して400kHzで通信できることを確認しています。
 ※2　現在設定されているI2Cのbaudrateは以下のコマンドを実行することで確認できます。
 ```
-$ printf "%d\n" 0x$(xxd -ps /sys/class/i2c-adapter/i2c-1/of_node/clock-frequency)
+printf "%d\n" 0x$(xxd -ps /sys/class/i2c-adapter/i2c-1/of_node/clock-frequency)
 ```
 
 ## Device files
@@ -145,8 +80,8 @@ Read `/dev/rtlightsensor0` to get proximity (0:far ~ 4095:close) of objects dete
 ```sh
 # cat /dev/rtlightsensor0
 # Return value: [front right] [right] [left] [front left]
-$ cat /dev/rtlightsensor0
-9 2 13 3
+cat /dev/rtlightsensor0
+ # 9 2 13 3
 ```
 
 ### Switch x3 (Input)
@@ -158,7 +93,7 @@ Read `/dev/rtswitch0` ~ `/dev/rtswitch2` to get the switches on/off state.
 ```sh
 # cat /dev/rtswitch[0,1]
 # Return value: 1(Open), 0(Pressed)
-$ cat /dev/rtswitch0
+cat /dev/rtswitch0
 ```
 
 ### Buzzer (Output)
@@ -169,8 +104,8 @@ Write 0 ~ 20000 to `/dev/rtbuzzer0` to beep the buzzer.
 
 ```sh
 # echo 0 ~ 20000(Hz) > /dev/rtbuzzer0
-$ echo 440 > /dev/rtbuzzer0
-$ echo 0 > /dev/rtbuzzer0
+echo 440 > /dev/rtbuzzer0
+echo 0 > /dev/rtbuzzer0
 ```
 
 ### LED x4 (Output)
@@ -181,8 +116,8 @@ Write 1/0 to `/dev/rtled0` ~ `/dev/rtled3` to turn on/off the LEDs.
 
 ```sh
 # echo 0(OFF) or 1(ON) > /dev/rtled[0,1,2,3]
-$ echo 1 > /dev/rtled0
-$ echo 0 > /dev/rtled1
+echo 1 > /dev/rtled0
+echo 0 > /dev/rtled1
 ```
 
 ### Motor enable (Output)
@@ -193,7 +128,7 @@ Write 1/0 to `/dev/rtmotoren0` to enable/disable motors control.
 
 ```sh
 # echo 0(disable) or 1(enable) > /dev/rtmotoren0
-$ echo 1 > /dev/rtmotoren0
+echo 1 > /dev/rtmotoren0
 ```
 
 ### PWM frequency for left/right motor driver (Output)
@@ -208,8 +143,8 @@ Write 0 ~ ±10000 to `/dev/rtmotor_raw_l0` or `/dev/rtmotor_raw_r0` to set PWM f
 
 ```sh
 # echo 0 ~ ±10000(Hz) > /dev/rtmotor_raw_[l0, r0]
-$ echo 1 > /dev/rtmotoren0
-$ echo 400 > /dev/rtmotor_raw_l0
+echo 1 > /dev/rtmotoren0
+echo 400 > /dev/rtmotor_raw_l0
 ```
 
 ### PWM frequencies and drive duration (Output)
@@ -220,8 +155,8 @@ Write left and right PWM frequencies and drive duration to `/dev/rtmotor0` to dr
 
 ```sh
 # echo [left_freq Hz] [right_freq Hz] [duration ms] > /dev/rtmotor0
-$ echo 1 > /dev/rtmotoren0
-$ echo 400 800 1000 > /dev/rtmotor0
+echo 1 > /dev/rtmotoren0
+echo 400 800 1000 > /dev/rtmotor0
 ```
 
 ### Pulse counter x2 (Input/Output)
@@ -238,11 +173,11 @@ Read `/dev/rtcounter_*` to get pulse counts of PWM for motor drivers or write va
 # Return value: 0 ~ 65565 (counts of PWM pulse)
 # cat /dev/rtcounter_[l1, r1]
 # Return value: -32767 ~ 32767 (counts of PWM pulse)
-$ cat /dev/rtcounter_l0
-1104
-$ echo 0 > /dev/rtcounter_l0
-$ cat /dev/rtcounter_l0
-0
+cat /dev/rtcounter_l0
+ # 1104
+echo 0 > /dev/rtcounter_l0
+cat /dev/rtcounter_l0
+ # 0
 ```
 
 ## その他
